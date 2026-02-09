@@ -1,0 +1,385 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Overlay Counter</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: transparent;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      a {
+        color: black;
+        text-decoration: none;
+      }
+
+      #overlay,
+      #counterSection {
+        width: 100%;
+        height: 100%;
+        background: rgba(20, 20, 20, 0.96);
+        color: white;
+        border-radius: 14px;
+        padding: 10px;
+        box-sizing: border-box;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+        -webkit-app-region: drag;
+        user-select: none;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        /* padding-top: 80px; */
+      }
+      iframe {
+        width: 100%;
+        min-height: 500px;
+
+        color: white;
+        border-radius: 14px;
+        -webkit-app-region: no-drag;
+      }
+
+      #header {
+        position: fixed;
+        z-index: 99;
+        width: 100%;
+        background-color: #333;
+        display: flex;
+        align-items: center;
+        top: 0;
+        left: 0;
+        justify-content: space-between;
+        padding: 14px;
+        -webkit-app-region: drag;
+      }
+      #header .l_icon {
+        border-radius: 100%;
+      }
+      #header .h_label {
+        display: flex;
+        gap: 50px;
+        align-items: center;
+      }
+      .h_label button {
+        background: transparent;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        -webkit-app-region: no-drag;
+      }
+
+      .h_label button:hover {
+        opacity: 0.7;
+      }
+
+      #header div a {
+        -webkit-app-region: no-drag;
+        color: white;
+      }
+      #title {
+        font-size: 24px;
+        opacity: 0.8;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      #close {
+        font-size: 16px;
+        cursor: pointer;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #333;
+        -webkit-app-region: no-drag;
+      }
+
+      #close:hover {
+        background: #555;
+      }
+
+      h3 {
+        margin: 8px 0 4px;
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .display {
+        text-align: center;
+        font-size: 32px;
+        margin: 6px 0;
+      }
+
+      .row {
+        display: flex;
+        gap: 6px;
+        -webkit-app-region: no-drag;
+      }
+
+      button,
+      input {
+        width: 100%;
+        padding: 6px;
+        border-radius: 6px;
+        border: none;
+        font-size: 13px;
+        -webkit-app-region: no-drag;
+      }
+
+      button {
+        background: #444;
+        color: white;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #666;
+      }
+
+      input {
+        text-align: center;
+      }
+
+      .time-inputs {
+        display: flex;
+        gap: 4px;
+      }
+
+      .time-inputs span {
+        align-self: center;
+        opacity: 0.6;
+      }
+      #minimize {
+        font-size: 16px;
+        cursor: pointer;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #333;
+        -webkit-app-region: no-drag;
+      }
+
+      #minimize:hover {
+        background: #555;
+      }
+      .slide_right {
+        display: flex;
+        gap: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="overlay">
+      <div id="header">
+        <div id="title">
+          <img
+            class="l_icon"
+            src="icon.png"
+            width="24"
+            height="24"
+            alt=""
+          />Grayyy
+        </div>
+        <div class="h_label">
+          <button onclick="showSection('counterSection')">Counter</button>
+          <button onclick="showSection('mapSection')">Map</button>
+        </div>
+
+        <div style="display: flex; gap: 6px">
+          <div id="minimize" onclick="minimizeWindow()">—</div>
+          <div id="close" onclick="window.close()">✕</div>
+        </div>
+      </div>
+
+      <div id="counterSection">
+        <h3>Timer / Stopwatch</h3>
+        <div class="display" id="timer">00:00</div>
+
+        <div class="time-inputs">
+          <input type="number" id="minInput" placeholder="MM" min="0" />
+          <span>:</span>
+          <input
+            type="number"
+            id="secInput"
+            placeholder="SS"
+            min="0"
+            max="59"
+          />
+        </div>
+
+        <div class="slide_right">
+          <button onclick="startTimer()">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+            >
+              <path
+                fill="currentColor"
+                d="m10 16.5l6-4.5l-6-4.5zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8"
+              />
+            </svg>
+          </button>
+          <button onclick="stopTimer()">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+            >
+              <path
+                fill="currentColor"
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2m0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8s8 3.58 8 8s-3.58 8-8 8m4-4H8V8h8z"
+              />
+            </svg>
+          </button>
+          <button onclick="resetTimer()">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+            >
+              <path
+                fill="currentColor"
+                d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6s-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8s-3.58-8-8-8"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <h3>Counter</h3>
+      <div class="display" id="count">0</div>
+
+      <div class="row">
+        <button onclick="changeCount(-1)">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+          >
+            <path fill="currentColor" d="M19 12.998H5v-2h14z" />
+          </svg>
+        </button>
+        <button onclick="changeCount(1)">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+          >
+            <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" />
+          </svg>
+        </button>
+      </div>
+      <button onclick="resetCount()">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+        >
+          <path
+            fill="currentColor"
+            d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6s-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8s-3.58-8-8-8"
+          />
+        </svg>
+      </button>
+
+      <div id="mapSection" style="display: none">
+        <iframe src="https://webresources.cc/heartopia/en.html"></iframe>
+      </div>
+    </div>
+
+    <script>
+      function showSection(id) {
+        document.getElementById("counterSection").style.display = "none";
+        document.getElementById("mapSection").style.display = "none";
+
+        document.getElementById(id).style.display = "block";
+      }
+
+      let count = 0;
+
+      function changeCount(v) {
+        count += v;
+        document.getElementById("count").textContent = count;
+      }
+
+      function resetCount() {
+        count = 0;
+        document.getElementById("count").textContent = 0;
+      }
+
+      let totalSeconds = 0;
+      let interval = null;
+      let mode = "timer";
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function startTimer() {
+        if (interval !== null) return;
+
+        const mins = parseInt(document.getElementById("minInput").value) || 0;
+        const secs = parseInt(document.getElementById("secInput").value) || 0;
+
+        totalSeconds = mins * 60 + secs;
+
+        if (totalSeconds <= 0) {
+          mode = "stopwatch";
+          totalSeconds = 0;
+        } else {
+          mode = "timer";
+        }
+
+        document.getElementById("timer").textContent = formatTime(totalSeconds);
+
+        interval = setInterval(() => {
+          if (mode === "timer") {
+            if (totalSeconds <= 0) {
+              stopTimer();
+              return;
+            }
+            totalSeconds--;
+          } else {
+            totalSeconds++;
+          }
+
+          document.getElementById("timer").textContent =
+            formatTime(totalSeconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(interval);
+        interval = null;
+      }
+
+      function resetTimer() {
+        stopTimer();
+        totalSeconds = 0;
+        document.getElementById("timer").textContent = "00:00";
+        document.getElementById("minInput").value = "";
+        document.getElementById("secInput").value = "";
+      }
+      const { remote } = require("electron");
+
+      function minimizeWindow() {
+        const win = remote.getCurrentWindow();
+        win.minimize();
+      }
+    </script>
+  </body>
+</html>
